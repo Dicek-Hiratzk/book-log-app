@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>本の一覧（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信やログイン処理は行わない。
+      検索・絞り込み・並び替え・ページ移動・画面遷移は動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.3 本の一覧」にもとづく。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-log-out" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="icon-calendar-check" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="m9 16 2 2 4-4" /></symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+    </svg>
+
+    <!-- 共通ヘッダー：スマートフォンは2段、PC は1段で表示する -->
+    <header class="border-b border-gray-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-x-8 lg:py-0">
+        <p class="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+          <svg class="size-5 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>
+          読書記録アプリ
+        </p>
+        <nav aria-label="メインメニュー" class="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+          <ul class="flex items-center gap-5 text-sm lg:gap-8">
+            <li><a href="#" aria-current="page" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 font-medium text-emerald-600">本の一覧</a></li>
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">アカウント設定</a></li>
+            <!-- 「管理者画面」は管理者の場合のみ表示する。モックでは表示した状態にしている -->
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">管理者画面</a></li>
+          </ul>
+        </nav>
+        <!-- ログイン中のユーザー名とログアウト。スマートフォンは上下、PC は左右に並べる。長いユーザー名は末尾を「…」で省略する -->
+        <div class="flex flex-col items-end lg:flex-row lg:items-center lg:gap-4">
+          <p class="flex max-w-32 items-center gap-1 text-xs text-gray-500 lg:max-w-52 lg:gap-1.5 lg:text-sm">
+            <svg class="size-3.5 shrink-0 fill-none stroke-2 lg:size-4" aria-hidden="true"><use href="#icon-user" /></svg>
+            <span class="sr-only">ログイン中のユーザー：</span>
+            <span class="truncate">book_lover</span>
+          </p>
+          <button type="button" class="-mr-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-log-out" /></svg>
+            ログアウト
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-list">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-list" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：本が登録されている場合</h2>
+
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <h1 class="text-2xl font-semibold text-gray-900">本の一覧</h1>
+          <a href="#" class="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-plus" /></svg><span class="sr-only">＋</span>登録</a>
+        </div>
+
+        <!--
+          検索・絞り込み・並び替えの操作方法（モックでは動作しない）
+          ・キーワード：Enter キーで検索する（検索ボタンは置かない）
+          ・ステータス・並び替え：選択した時点で反映する
+          ・検索・絞り込み・並び替えを変更した場合は、1ページ目に戻る
+        -->
+        <form role="search" onsubmit="return false" class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 lg:p-6">
+          <div class="grid gap-4 sm:grid-cols-2 lg:flex">
+            <div class="sm:col-span-2 lg:flex-1">
+              <label for="q" class="mb-1.5 block text-sm font-medium text-gray-700">キーワード</label>
+              <div class="relative">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>
+                <input id="q" name="q" type="search" placeholder="タイトル・著者で検索" class="h-11 w-full rounded-lg border border-gray-300 bg-white text-base text-gray-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 focus:outline-none lg:h-10 lg:text-sm pr-3 pl-9 placeholder:text-gray-500" />
+              </div>
+            </div>
+            <div class="lg:w-48">
+              <label for="status" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス</label>
+              <div class="relative">
+                <select id="status" name="status" class="h-11 w-full rounded-lg border border-gray-300 bg-white text-base text-gray-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 focus:outline-none lg:h-10 lg:text-sm appearance-none pr-9 pl-3">
+                  <option value="" selected>すべて</option>
+                  <option value="tsundoku">積読</option>
+                  <option value="reading">読書中</option>
+                  <option value="finished">読了</option>
+                  <option value="sold">売却</option>
+                  <option value="disposed">処分</option>
+                </select>
+                <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+              </div>
+            </div>
+            <div class="lg:w-48">
+              <label for="sort" class="mb-1.5 block text-sm font-medium text-gray-700">並び替え</label>
+              <div class="relative">
+                <select id="sort" name="sort" class="h-11 w-full rounded-lg border border-gray-300 bg-white text-base text-gray-900 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 focus:outline-none lg:h-10 lg:text-sm appearance-none pr-9 pl-3">
+                  <option value="created_desc" selected>登録順（新しい順）</option>
+                  <option value="read_date_desc">読了日（新しい順）</option>
+                  <option value="rating_desc">評価（高い順）</option>
+                </select>
+                <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- 全件数。検索・絞り込みをした場合は、その結果の件数を表示する。本が1冊もない場合は表示しない -->
+        <p class="mb-3 text-sm text-gray-600 tabular-nums">全195件</p>
+
+        <!-- PC：表形式（画面幅 1024px 以上） -->
+        <div class="hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 lg:block">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-gray-200 text-xs text-gray-500">
+              <tr>
+                <th scope="col" class="w-20 px-6 py-3 font-medium">ID</th>
+                <th scope="col" class="px-4 py-3 font-medium">タイトル</th>
+                <th scope="col" class="w-52 px-4 py-3 font-medium">著者</th>
+                <th scope="col" class="w-28 px-4 py-3 font-medium">ステータス</th>
+                <th scope="col" class="w-32 px-4 py-3 font-medium">評価</th>
+                <th scope="col" class="w-36 px-6 py-3 font-medium">読了日</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">41</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">はじめての Web API 入門</a></td>
+                  <td class="px-4 py-4">山田 太郎</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-600/20">読書中</span></td>
+                  <td class="px-4 py-4"><span class="text-xs whitespace-nowrap text-gray-500">未評価</span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums"><span class="text-gray-500" aria-label="なし">－</span></td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">40</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">雨の日の小さな本屋</a></td>
+                  <td class="px-4 py-4">佐藤 花子</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">積読</span></td>
+                  <td class="px-4 py-4"><span class="text-xs whitespace-nowrap text-gray-500">未評価</span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums"><span class="text-gray-500" aria-label="なし">－</span></td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">38</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">データベース設計の考え方 正規化からインデックスまで実例で学ぶ</a></td>
+                  <td class="px-4 py-4">鈴木 一郎、高橋 美咲</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 5"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2026/11/28</td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">37</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">星を数える夜に</a></td>
+                  <td class="px-4 py-4">田中 葵</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 4"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2026/11/15</td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">35</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">週末でつくる木の家具</a></td>
+                  <td class="px-4 py-4"><span class="text-gray-500" aria-label="なし">－</span></td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">積読</span></td>
+                  <td class="px-4 py-4"><span class="text-xs whitespace-nowrap text-gray-500">未評価</span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums"><span class="text-gray-500" aria-label="なし">－</span></td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">34</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">歩いて楽しむ城下町</a></td>
+                  <td class="px-4 py-4">伊藤 健</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-violet-50 text-violet-800 ring-violet-600/20">売却</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 3"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2026/10/04</td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">31</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">英単語ノート 基礎編</a></td>
+                  <td class="px-4 py-4">渡辺 真理</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-gray-100 text-gray-700 ring-gray-500/20">処分</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 1"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2026/08/20</td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">30</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">猫と暮らす12か月</a></td>
+                  <td class="px-4 py-4">中村 結衣</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 3"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums"><span class="text-gray-500" aria-label="なし">－</span></td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">28</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">経済ニュースの読み方</a></td>
+                  <td class="px-4 py-4">小林 誠</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-violet-50 text-violet-800 ring-violet-600/20">売却</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 2"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2026/07/11</td>
+                </tr>
+                <tr class="relative transition-colors hover:bg-emerald-50/50">
+                  <td class="px-6 py-4 text-gray-500 tabular-nums">27</td>
+                  <td class="px-4 py-4 font-medium text-gray-900"><a href="#" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-emerald-700">月曜日の探偵</a></td>
+                  <td class="px-4 py-4">加藤 陽子</td>
+                  <td class="px-4 py-4"><span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-600/20">読書中</span></td>
+                  <td class="px-4 py-4"><span class="flex gap-0.5" role="img" aria-label="評価 4"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg><svg class="size-4 text-gray-300 fill-none stroke-2" aria-hidden="true"><use href="#icon-star" /></svg></span></td>
+                  <td class="px-6 py-4 whitespace-nowrap tabular-nums">2025/12/30</td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- スマートフォン：カード形式（画面幅 1024px 未満）。1行目にタイトル、2行目に著者・ステータス・評価・読了日 -->
+        <ul class="space-y-3 lg:hidden">
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">はじめての Web API 入門</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">山田 太郎</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-600/20">読書中</span>
+                <span class="text-xs whitespace-nowrap text-gray-500">未評価</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span><span class="text-gray-500" aria-label="なし">－</span></span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">雨の日の小さな本屋</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">佐藤 花子</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">積読</span>
+                <span class="text-xs whitespace-nowrap text-gray-500">未評価</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span><span class="text-gray-500" aria-label="なし">－</span></span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">データベース設計の考え方 正規化からインデックスまで実例で学ぶ</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">鈴木 一郎、高橋 美咲</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 5"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>5</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2026/11/28</span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">星を数える夜に</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">田中 葵</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 4"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>4</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2026/11/15</span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">週末でつくる木の家具</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate"><span class="text-gray-500" aria-label="なし">－</span></span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">積読</span>
+                <span class="text-xs whitespace-nowrap text-gray-500">未評価</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span><span class="text-gray-500" aria-label="なし">－</span></span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">歩いて楽しむ城下町</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">伊藤 健</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-violet-50 text-violet-800 ring-violet-600/20">売却</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 3"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>3</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2026/10/04</span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">英単語ノート 基礎編</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">渡辺 真理</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-gray-100 text-gray-700 ring-gray-500/20">処分</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 1"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>1</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2026/08/20</span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">猫と暮らす12か月</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">中村 結衣</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20">読了</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 3"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>3</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span><span class="text-gray-500" aria-label="なし">－</span></span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">経済ニュースの読み方</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">小林 誠</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-violet-50 text-violet-800 ring-violet-600/20">売却</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 2"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>2</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2026/07/11</span>
+              </div>
+            </li>
+            <li class="relative rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 transition-colors hover:bg-emerald-50/50">
+              <a href="#" class="font-medium text-gray-900 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-emerald-700">月曜日の探偵</a>
+              <div class="mt-2 flex items-center gap-3 text-sm text-gray-600">
+                <span class="min-w-0 flex-1 truncate">加藤 陽子</span>
+                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-600/20">読書中</span>
+                <span class="inline-flex items-center gap-1 tabular-nums" role="img" aria-label="評価 4"><svg class="size-4 fill-amber-400 text-amber-500 stroke-2" aria-hidden="true"><use href="#icon-star" /></svg>4</span>
+                <span class="inline-flex shrink-0 items-center gap-1 tabular-nums"><svg class="size-4 text-gray-400 fill-none stroke-2" aria-hidden="true"><use href="#icon-calendar-check" /></svg><span class="sr-only">読了日</span>2025/12/30</span>
+              </div>
+            </li>
+        </ul>
+
+        <!--
+          ページ分け（1ページ10件）。全195件・全20ページの5ページ目を表示している例
+          省略のルール（案）
+          ・全7ページ以下：省略せず、すべてのページ番号を表示する
+          ・全8ページ以上：最初のページ、最後のページ、現在のページとその前後1ページを表示し、間を「…」で省略する
+            　例（全20ページの5ページ目）：1 … 4 5 6 … 20
+          ・現在のページが最初から4ページ以内：1～5ページ目と最後のページを表示する
+            　例（全20ページの2ページ目）：1 2 3 4 5 … 20
+          ・現在のページが最後から4ページ以内：最初のページと最後の5ページを表示する
+            　例（全20ページの19ページ目）：1 … 16 17 18 19 20
+          ・「…」は押せない。1ページ目では「前のページ」、最後のページでは「次のページ」を薄い灰色にして押せなくする
+        -->
+        <nav aria-label="ページ" class="mt-8 flex items-center justify-center sm:gap-1">
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-left" /></svg><span class="sr-only">前のページ</span></a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">1</a>
+          <span class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-500" aria-hidden="true">…</span>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">4</a>
+          <a href="#" aria-current="page" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 bg-emerald-600 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">5</a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">6</a>
+          <span class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-500" aria-hidden="true">…</span>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">20</a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-right" /></svg><span class="sr-only">次のページ</span></a>
+        </nav>
+      </section>
+
+      <section aria-labelledby="mock-empty" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-empty" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：本が1冊もない場合</h2>
+
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の一覧</p>
+        <div class="flex flex-col items-center rounded-xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-gray-900/5">
+          <svg class="size-10 stroke-1 text-gray-400 fill-none" aria-hidden="true"><use href="#icon-book-open" /></svg>
+          <p class="mt-4 mb-6 text-gray-700">まだ本が登録されていません</p>
+          <a href="#" class="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-plus" /></svg><span class="sr-only">＋</span>登録</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
