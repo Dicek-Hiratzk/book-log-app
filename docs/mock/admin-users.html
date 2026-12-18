@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理者：ユーザー一覧（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信や入力チェックの処理は行わない。
+      ボタン・リンクは動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.8 管理者：ユーザー一覧」、要件定義書「4.6 管理者機能」、API設計書「6.7 管理者」にもとづく。
+      管理者のみ利用できる画面。ヘッダーの「管理者画面」リンクから開く。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="icon-log-out" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="icon-trash-2" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="icon-circle-check" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    </svg>
+
+    <!-- 共通ヘッダー：スマートフォンは2段、PC は1段で表示する -->
+    <header class="border-b border-gray-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-x-8 lg:py-0">
+        <p class="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+          <svg class="size-5 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>
+          読書記録アプリ
+        </p>
+        <nav aria-label="メインメニュー" class="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+          <ul class="flex items-center gap-5 text-sm lg:gap-8">
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">本の一覧</a></li>
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">アカウント設定</a></li>
+            <!-- 「管理者画面」は管理者の場合のみ表示する。モックでは表示した状態にしている -->
+            <li><a href="#" aria-current="page" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 font-medium text-emerald-600">管理者画面</a></li>
+          </ul>
+        </nav>
+        <!-- ログイン中のユーザー名とログアウト。スマートフォンは上下、PC は左右に並べる。長いユーザー名は末尾を「…」で省略する -->
+        <div class="flex flex-col items-end lg:flex-row lg:items-center lg:gap-4">
+          <p class="flex max-w-32 items-center gap-1 text-xs text-gray-500 lg:max-w-52 lg:gap-1.5 lg:text-sm">
+            <svg class="size-3.5 shrink-0 fill-none stroke-2 lg:size-4" aria-hidden="true"><use href="#icon-user" /></svg>
+            <span class="sr-only">ログイン中のユーザー：</span>
+            <span class="truncate">book_lover</span>
+          </p>
+          <button type="button" class="-mr-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-log-out" /></svg>
+            ログアウト
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-1">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-1" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：一覧</h2>
+        <h1 class="mb-6 text-2xl font-semibold text-gray-900">ユーザー一覧</h1>
+        <!-- 全件数（全ユーザー数）。見た目・位置は本の一覧と同じ -->
+        <p class="mb-3 text-sm text-gray-600 tabular-nums">全23件</p>
+
+        <!-- 並び順：登録日時の古い順。管理者自身の行には「あなた」を表示し、「削除」ボタンは表示しない -->
+        <!-- PC：表形式（画面幅 1024px 以上） -->
+        <div class="hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 lg:block">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-gray-200 text-xs text-gray-500">
+              <tr>
+                <th scope="col" class="px-6 py-3 font-medium">ユーザー名</th>
+                <th scope="col" class="w-48 px-4 py-3 font-medium">登録日時</th>
+                <th scope="col" class="w-28 px-4 py-3 text-right font-medium">登録冊数</th>
+                <th scope="col" class="w-32 px-6 py-3 font-medium"><span class="sr-only">操作</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">book_lover<span class="ml-2 inline-flex shrink-0 items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-700 ring-1 ring-gray-500/20 ring-inset">あなた</span></td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/13 10:23</td>
+                <td class="px-4 py-4 text-right tabular-nums">25冊</td>
+                <td class="px-6 py-3 text-right"></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">yomu_hito</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/14 08:05</td>
+                <td class="px-4 py-4 text-right tabular-nums">12冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（yomu_hito）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">tsundoku_master</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/14 21:47</td>
+                <td class="px-4 py-4 text-right tabular-nums">48冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（tsundoku_master）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">Mika_2026</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/15 12:30</td>
+                <td class="px-4 py-4 text-right tabular-nums">0冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（Mika_2026）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">bunko_fan</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/16 19:02</td>
+                <td class="px-4 py-4 text-right tabular-nums">7冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（bunko_fan）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">shiori</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/17 07:55</td>
+                <td class="px-4 py-4 text-right tabular-nums">3冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（shiori）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">honno_mushi</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/17 13:40</td>
+                <td class="px-4 py-4 text-right tabular-nums">19冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（honno_mushi）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">Kenta_Reads</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/17 22:16</td>
+                <td class="px-4 py-4 text-right tabular-nums">5冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（Kenta_Reads）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">sakura_note</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/18 06:58</td>
+                <td class="px-4 py-4 text-right tabular-nums">31冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（sakura_note）</span></button></td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-medium text-gray-900">dokusho_log</td>
+                <td class="px-4 py-4 whitespace-nowrap tabular-nums">2026/12/18 09:12</td>
+                <td class="px-4 py-4 text-right tabular-nums">1冊</td>
+                <td class="px-6 py-3 text-right"><button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（dokusho_log）</span></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- スマートフォン：カード形式（画面幅 1024px 未満）。1行目にユーザー名と「削除」、2行目に登録日時・登録冊数 -->
+        <ul class="space-y-3 lg:hidden">
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">book_lover</span><span class="ml-2 inline-flex shrink-0 items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-700 ring-1 ring-gray-500/20 ring-inset">あなた</span></p>
+              
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/13 10:23</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">25冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">yomu_hito</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（yomu_hito）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/14 08:05</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">12冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">tsundoku_master</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（tsundoku_master）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/14 21:47</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">48冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">Mika_2026</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（Mika_2026）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/15 12:30</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">0冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">bunko_fan</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（bunko_fan）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/16 19:02</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">7冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">shiori</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（shiori）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/17 07:55</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">3冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">honno_mushi</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（honno_mushi）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/17 13:40</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">19冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">Kenta_Reads</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（Kenta_Reads）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/17 22:16</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">5冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">sakura_note</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（sakura_note）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/18 06:58</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">31冊</dd></div>
+            </dl>
+          </li>
+          <li class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="flex min-w-0 items-center font-medium text-gray-900"><span class="truncate">dokusho_log</span></p>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-red-600 shadow-sm ring-1 ring-red-300 ring-inset transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg>削除<span class="sr-only">（dokusho_log）</span></button>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録日時</dt><dd class="tabular-nums">2026/12/18 09:12</dd></div>
+              <div class="flex gap-1 whitespace-nowrap"><dt class="text-gray-500">登録冊数</dt><dd class="tabular-nums">1冊</dd></div>
+            </dl>
+          </li>
+        </ul>
+
+        <!--
+          ページ分け（1ページ10件）。全23件・全3ページの1ページ目を表示している例
+          表示・省略のルールは本の一覧（books.html）と同じ。全7ページ以下のため、省略せずにすべてのページ番号を表示している
+          1ページ目のため「前のページ」は薄い灰色にして押せなくする
+        -->
+        <nav aria-label="ページ" class="mt-8 flex items-center justify-center sm:gap-1">
+          <span class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-300" aria-disabled="true"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-left" /></svg><span class="sr-only">前のページ</span></span>
+          <a href="#" aria-current="page" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 bg-emerald-600 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">1</a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">2</a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700">3</a>
+          <a href="#" class="inline-flex h-10 w-8 items-center justify-center rounded-lg text-sm tabular-nums sm:w-10 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-right" /></svg><span class="sr-only">次のページ</span></a>
+        </nav>
+      </section>
+
+      <section aria-labelledby="mock-2" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-2" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：「削除」を押したときの確認</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">ユーザー一覧</p>
+        <!-- 削除の確認。「削除する」でそのユーザーと本の記録を削除し、「削除しました」を表示する。「キャンセル」で一覧に戻る
+             実装時は画面全体を半透明の黒で覆い、その上に中央に表示する（モックでは開いた状態を静的に表示） -->
+        <div class="flex justify-center rounded-xl bg-gray-900/50 px-4 py-12 sm:py-20">
+          <div role="dialog" aria-modal="true" aria-labelledby="dialog-title-2" class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div class="flex gap-4">
+              <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-50"><svg class="size-5 text-red-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-trash-2" /></svg></div>
+              <div class="min-w-0">
+                <h3 id="dialog-title-2" class="text-base font-semibold text-gray-900">ユーザーを削除しますか？</h3>
+                <div class="mt-2 space-y-3 text-sm text-gray-600"><p>「yomu_hito」と、このユーザーの本の記録（12冊）をすべて削除します。削除したユーザーと本の記録は元に戻せません。</p></div>
+              </div>
+            </div>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="button" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</button>
+              <button type="button" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-red-600 text-white hover:bg-red-500">削除する</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-3" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-3" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例3：削除した後の完了メッセージ</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">ユーザー一覧</p>
+        <!--
+          削除した後は、今のページを API から取り直す（画面から行を消すだけにしない）
+            理由：次のページの先頭の1人が繰り上がって1ページ10件が保たれ、件数・ページ番号の表示も正しくなるため
+          取り直した結果が空の場合（最後のページの最後の1人を削除した場合）は、1つ前のページを表示する
+        -->
+        <!--
+          完了メッセージ（トースト）。移動先の画面の上に重ねて表示し、4秒後に自動で消す。「×」ですぐに閉じることもできる
+          実装時の配置：PC は画面の右下、スマートフォンは画面の下部に横幅いっぱいで表示する
+            （外側の要素に fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 を付ける）
+          モックでは、表示される見た目だけを静的に表示している
+        -->
+        <div class="flex justify-end">
+          <div role="status" class="flex w-full items-center gap-3 rounded-xl bg-white p-4 text-sm shadow-lg ring-1 ring-gray-900/5 sm:w-80">
+            <svg class="size-5 shrink-0 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-check" /></svg>
+            <p class="flex-1 font-medium text-gray-900">削除しました</p>
+            <button type="button" class="-m-1 cursor-pointer rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-x" /></svg><span class="sr-only">閉じる</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

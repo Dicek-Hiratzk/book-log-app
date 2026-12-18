@@ -60,7 +60,7 @@
           <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
           <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
             <p class="text-2xl font-semibold text-gray-900">ログイン</p>
-            <!-- ログイン失敗：カードの上部に表示する。どちらが違うかは表示しないため、入力欄は赤枠にしない。ユーザー名は入力したまま残し、パスワードは空にする（案） -->
+            <!-- ログイン失敗：カードの上部に表示する。どちらが違うかは表示しないため、入力欄は赤枠にしない。ユーザー名は入力したまま残し、パスワードは空にする -->
             <div role="alert" class="mt-6 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-600/20 ring-inset"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>ユーザー名またはパスワードが違います</p></div>
             <form onsubmit="return false" novalidate class="mt-6 space-y-5">
               <div>
@@ -88,7 +88,7 @@
           <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
           <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
             <p class="text-2xl font-semibold text-gray-900">ログイン</p>
-            <!-- ロック中：同じユーザー名で5回連続して失敗した場合、15分間ロックされる。表示位置・入力欄の扱いはログイン失敗と同じ（案） -->
+            <!-- ロック中：同じユーザー名で5回連続して失敗した場合、15分間ロックされる。表示位置・入力欄の扱いはログイン失敗と同じ -->
             <div role="alert" class="mt-6 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-600/20 ring-inset"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>ログイン試行回数が上限に達しました。しばらくしてから再度お試しください</p></div>
             <form onsubmit="return false" novalidate class="mt-6 space-y-5">
               <div>
@@ -110,7 +110,7 @@
 
       <section aria-labelledby="mock-4" class="mt-16 border-t border-dashed border-gray-300 pt-8">
         <!-- モック専用の見出し（実装時は不要） -->
-        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：未入力のまま「ログイン」を押した場合（案）</h2>
+        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：未入力のまま「ログイン」を押した場合</h2>
         <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
         <div class="mx-auto w-full max-w-sm">
           <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>

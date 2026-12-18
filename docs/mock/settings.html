@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>アカウント設定（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信や入力チェックの処理は行わない。
+      ボタン・リンクは動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.7 アカウント設定」、要件定義書「4.1 認証」「4.5 アカウント設定」、API設計書「6.2 アカウント」にもとづく。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="icon-log-out" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="icon-circle-check" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="icon-circle-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+    </svg>
+
+    <!-- 共通ヘッダー：スマートフォンは2段、PC は1段で表示する -->
+    <header class="border-b border-gray-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-x-8 lg:py-0">
+        <p class="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+          <svg class="size-5 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>
+          読書記録アプリ
+        </p>
+        <nav aria-label="メインメニュー" class="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+          <ul class="flex items-center gap-5 text-sm lg:gap-8">
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">本の一覧</a></li>
+            <li><a href="#" aria-current="page" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 font-medium text-emerald-600">アカウント設定</a></li>
+            <!-- 「管理者画面」は管理者の場合のみ表示する。モックでは表示した状態にしている -->
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">管理者画面</a></li>
+          </ul>
+        </nav>
+        <!-- ログイン中のユーザー名とログアウト。スマートフォンは上下、PC は左右に並べる。長いユーザー名は末尾を「…」で省略する -->
+        <div class="flex flex-col items-end lg:flex-row lg:items-center lg:gap-4">
+          <p class="flex max-w-32 items-center gap-1 text-xs text-gray-500 lg:max-w-52 lg:gap-1.5 lg:text-sm">
+            <svg class="size-3.5 shrink-0 fill-none stroke-2 lg:size-4" aria-hidden="true"><use href="#icon-user" /></svg>
+            <span class="sr-only">ログイン中のユーザー：</span>
+            <span class="truncate">book_lover</span>
+          </p>
+          <button type="button" class="-mr-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-log-out" /></svg>
+            ログアウト
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-1">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-1" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：初期状態</h2>
+        <h1 class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</h1>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <!-- ユーザー名の大文字・小文字だけを変える変更（例：book_lover → Book_Lover）は許可する（「既に使われています」のエラーにしない） -->
+          <!-- 大文字・小文字も含めて今とまったく同じユーザー名（例：book_lover → book_lover）に変更した場合も、エラーにせず成功とし、「変更しました」を表示する -->
+          <!-- エラー文のルール（signup.html と同じ）：エラー文は違反した点だけを短く書き、入力ルールは欄の下の説明文に任せる。
+          1つの欄に複数の違反がある場合は、次の順で最初の1つだけを表示する：未入力 → 文字数 → 使えない文字 → 種類の不足（パスワードのみ） -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-1" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-1" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-1-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-1-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-1" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-1" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-1" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-1" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-1" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-1" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-1-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-1-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-1" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-1" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-2" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-2" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：ユーザー名を変更した後</h2>
+        <!-- モック専用：変更後のヘッダー右上（実際は画面上部の共通ヘッダーのユーザー名が新しいユーザー名になる） -->
+        <div class="mb-8 flex justify-end rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-900/5 sm:px-6">
+        <!-- ログイン中のユーザー名とログアウト。スマートフォンは上下、PC は左右に並べる。長いユーザー名は末尾を「…」で省略する -->
+        <div class="flex flex-col items-end lg:flex-row lg:items-center lg:gap-4">
+          <p class="flex max-w-32 items-center gap-1 text-xs text-gray-500 lg:max-w-52 lg:gap-1.5 lg:text-sm">
+            <svg class="size-3.5 shrink-0 fill-none stroke-2 lg:size-4" aria-hidden="true"><use href="#icon-user" /></svg>
+            <span class="sr-only">ログイン中のユーザー：</span>
+            <span class="truncate">book_fan</span>
+          </p>
+          <button type="button" class="-mr-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-log-out" /></svg>
+            ログアウト
+          </button>
+        </div>
+        </div>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!--
+          完了メッセージ（トースト）。移動先の画面の上に重ねて表示し、4秒後に自動で消す。「×」ですぐに閉じることもできる
+          実装時の配置：PC は画面の右下、スマートフォンは画面の下部に横幅いっぱいで表示する
+            （外側の要素に fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 を付ける）
+          モックでは、表示される見た目だけを静的に表示している
+        -->
+        <div class="mb-6 flex justify-end">
+          <div role="status" class="flex w-full items-center gap-3 rounded-xl bg-white p-4 text-sm shadow-lg ring-1 ring-gray-900/5 sm:w-80">
+            <svg class="size-5 shrink-0 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-check" /></svg>
+            <p class="flex-1 font-medium text-gray-900">変更しました</p>
+            <button type="button" class="-m-1 cursor-pointer rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-x" /></svg><span class="sr-only">閉じる</span></button>
+          </div>
+        </div>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_fan</span></p>
+          <!-- book_lover から book_fan に変更した後。入力欄はすべて空にする -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-2" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-2" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-2-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-2-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-2" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-2" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-2" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-2" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-2" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-2" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-2-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-2-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-2" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-2" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-3" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-3" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例3：ユーザー名の変更：ユーザー名が既に使われている場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <!-- エラーの後も、入力内容は残す -->
+          <!-- ユーザー名の大文字・小文字だけを変える変更（例：book_lover → Book_Lover）は許可する（「既に使われています」のエラーにしない） -->
+          <!-- 大文字・小文字も含めて今とまったく同じユーザー名（例：book_lover → book_lover）に変更した場合も、エラーにせず成功とし、「変更しました」を表示する -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-3" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-3" name="new_username" type="text" autocomplete="username" value="yomu_hito" aria-invalid="true" aria-describedby="new_username-3-error new_username-3-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_username-3-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>このユーザー名は既に使われています</p>
+                <p id="new_username-3-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-3" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-3" name="current_password_u" type="password" autocomplete="current-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-3" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-3" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-3" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-3" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-3-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-3-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-3" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-3" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-4" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：ユーザー名の変更：入力ルール違反（使えない文字が含まれている）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <!-- エラーの後も、入力内容は残す。例は「-」（ハイフン）を含む場合 -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-4" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-4" name="new_username" type="text" autocomplete="username" value="book-fan" aria-invalid="true" aria-describedby="new_username-4-error new_username-4-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_username-4-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>使えない文字が含まれています</p>
+                <p id="new_username-4-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-4" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-4" name="current_password_u" type="password" autocomplete="current-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-4" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-4" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-4" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-4" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-4-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-4-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-4" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-4" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-5" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-5" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例5：ユーザー名の変更：現在のパスワードが違う場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <!-- 「現在のパスワードが違います」は、現在のパスワードの欄の下に表示し、その欄だけを空にする。ほかの欄の入力内容は残す。文言は API設計書に合わせた -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-5" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-5" name="new_username" type="text" autocomplete="username" value="book_fan" aria-describedby="new_username-5-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-5-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-5" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-5" name="current_password_u" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="current_password_u-5-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="current_password_u-5-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>現在のパスワードが違います</p>
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-5" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-5" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-5" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-5" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-5-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-5-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-5" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-5" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-6" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-6" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例6：パスワードを変更した後</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!--
+          完了メッセージ（トースト）。移動先の画面の上に重ねて表示し、4秒後に自動で消す。「×」ですぐに閉じることもできる
+          実装時の配置：PC は画面の右下、スマートフォンは画面の下部に横幅いっぱいで表示する
+            （外側の要素に fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 を付ける）
+          モックでは、表示される見た目だけを静的に表示している
+        -->
+        <div class="mb-6 flex justify-end">
+          <div role="status" class="flex w-full items-center gap-3 rounded-xl bg-white p-4 text-sm shadow-lg ring-1 ring-gray-900/5 sm:w-80">
+            <svg class="size-5 shrink-0 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-check" /></svg>
+            <p class="flex-1 font-medium text-gray-900">変更しました</p>
+            <button type="button" class="-m-1 cursor-pointer rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-x" /></svg><span class="sr-only">閉じる</span></button>
+          </div>
+        </div>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-6" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-6" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-6-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-6-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-6" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-6" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <!-- 入力欄はすべて空にする -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-6" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-6" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-6" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-6" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-6-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-6-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-6" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-6" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-7" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-7" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例7：パスワードの変更：現在のパスワードが違う場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-7" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-7" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-7-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-7-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-7" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-7" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <!-- 「現在のパスワードが違います」は、現在のパスワードの欄の下に表示し、その欄だけを空にする。ほかの欄の入力内容は残す。文言は API設計書に合わせた -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-7" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-7" name="current_password" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="current_password-7-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="current_password-7-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>現在のパスワードが違います</p>
+              </div>
+              <div>
+                <label for="new_password-7" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-7" name="new_password" type="password" autocomplete="new-password" value="N3wPassw0rd?" aria-describedby="new_password-7-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-7-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-7" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-7" name="new_password_confirm" type="password" autocomplete="new-password" value="N3wPassw0rd?" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-8" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-8" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例8：パスワードの変更：入力ルール違反（記号が含まれていない）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-8" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-8" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-8-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-8-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-8" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-8" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <!-- エラーの後も、入力内容は残す -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-8" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-8" name="current_password" type="password" autocomplete="current-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-8" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-8" name="new_password" type="password" autocomplete="new-password" value="N3wPassw0rd" aria-invalid="true" aria-describedby="new_password-8-error new_password-8-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_password-8-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>記号が含まれていません</p>
+                <p id="new_password-8-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-8" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-8" name="new_password_confirm" type="password" autocomplete="new-password" value="N3wPassw0rd" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-9" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-9" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例9：パスワードの変更：新しいパスワードと確認欄が一致しない場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-9" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-9" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-9-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-9-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-9" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-9" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <!-- エラーの後も、入力内容は残す。一致チェックはフロントエンドで行い、API は呼ばない -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-9" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-9" name="current_password" type="password" autocomplete="current-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-9" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-9" name="new_password" type="password" autocomplete="new-password" value="N3wPassw0rd?" aria-describedby="new_password-9-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-9-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-9" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-9" name="new_password_confirm" type="password" autocomplete="new-password" value="N3wPassw0rd!" aria-invalid="true" aria-describedby="new_password_confirm-9-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_password_confirm-9-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>パスワードが一致しません</p>
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-10" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-10" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例10：未入力のまま「変更する」を押した場合（ユーザー名の変更）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <!-- 未入力の欄を赤枠にし、欄の下に理由を表示する。API は呼ばない -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-10" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-10" name="new_username" type="text" autocomplete="username" aria-invalid="true" aria-describedby="new_username-10-error new_username-10-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_username-10-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>新しいユーザー名は必須です</p>
+                <p id="new_username-10-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-10" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-10" name="current_password_u" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="current_password_u-10-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="current_password_u-10-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>現在のパスワードは必須です</p>
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-10" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-10" name="current_password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="new_password-10" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-10" name="new_password" type="password" autocomplete="new-password" aria-describedby="new_password-10-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_password-10-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-10" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-10" name="new_password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-11" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-11" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例11：未入力のまま「変更する」を押した場合（パスワードの変更）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">アカウント設定</p>
+        <!-- 2つのフォームを縦に並べ、それぞれ別々に保存する -->
+        <div class="space-y-6">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">ユーザー名の変更</h2>
+          <p class="mt-1 text-sm text-gray-500">現在のユーザー名：<span class="font-medium text-gray-900">book_lover</span></p>
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="new_username-11" class="mb-1.5 block text-sm font-medium text-gray-700">新しいユーザー名</label>
+                <input id="new_username-11" name="new_username" type="text" autocomplete="username" aria-describedby="new_username-11-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="new_username-11-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="current_password_u-11" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password_u-11" name="current_password_u" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする。ヘッダーと「現在のユーザー名」も新しいユーザー名にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+          <h2 class="text-base font-semibold text-gray-900">パスワードの変更</h2>
+          <!-- 未入力の欄を赤枠にし、欄の下に理由を表示する。API は呼ばない -->
+          <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="current_password-11" class="mb-1.5 block text-sm font-medium text-gray-700">現在のパスワード</label>
+                <input id="current_password-11" name="current_password" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="current_password-11-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="current_password-11-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>現在のパスワードは必須です</p>
+              </div>
+              <div>
+                <label for="new_password-11" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード</label>
+                <input id="new_password-11" name="new_password" type="password" autocomplete="new-password" aria-invalid="true" aria-describedby="new_password-11-error new_password-11-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_password-11-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>新しいパスワードは必須です</p>
+                <p id="new_password-11-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="new_password_confirm-11" class="mb-1.5 block text-sm font-medium text-gray-700">新しいパスワード（確認）</label>
+                <input id="new_password_confirm-11" name="new_password_confirm" type="password" autocomplete="new-password" aria-invalid="true" aria-describedby="new_password_confirm-11-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="new_password_confirm-11-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>新しいパスワード（確認）は必須です</p>
+              </div>
+            <!-- 「変更する」：成功時は「変更しました」を表示し、このフォームの入力欄をすべて空にする -->
+            <div class="flex sm:justify-end">
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500">変更する</button>
+            </div>
+          </form>
+        </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
