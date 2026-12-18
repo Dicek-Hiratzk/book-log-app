@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>本の登録（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信や入力チェックの処理は行わない。
+      ボタン・リンク・選択欄は動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.4 本の登録」、要件定義書「3. 記録項目」「3.1 ジャンルの選択肢」にもとづく。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-log-out" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="icon-triangle-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+      <symbol id="icon-circle-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+      <symbol id="icon-loader-circle" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+    </svg>
+
+    <!-- 共通ヘッダー：スマートフォンは2段、PC は1段で表示する -->
+    <header class="border-b border-gray-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-x-8 lg:py-0">
+        <p class="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+          <svg class="size-5 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>
+          読書記録アプリ
+        </p>
+        <nav aria-label="メインメニュー" class="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+          <ul class="flex items-center gap-5 text-sm lg:gap-8">
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">本の一覧</a></li>
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">アカウント設定</a></li>
+            <!-- 「管理者画面」は管理者の場合のみ表示する。モックでは表示した状態にしている -->
+            <li><a href="#" class="rounded-sm py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 text-gray-600 transition-colors hover:text-emerald-600">管理者画面</a></li>
+          </ul>
+        </nav>
+        <!-- ログイン中のユーザー名とログアウト。スマートフォンは上下、PC は左右に並べる。長いユーザー名は末尾を「…」で省略する -->
+        <div class="flex flex-col items-end lg:flex-row lg:items-center lg:gap-4">
+          <p class="flex max-w-32 items-center gap-1 text-xs text-gray-500 lg:max-w-52 lg:gap-1.5 lg:text-sm">
+            <svg class="size-3.5 shrink-0 fill-none stroke-2 lg:size-4" aria-hidden="true"><use href="#icon-user" /></svg>
+            <span class="sr-only">ログイン中のユーザー：</span>
+            <span class="truncate">book_lover</span>
+          </p>
+          <button type="button" class="-mr-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-log-out" /></svg>
+            ログアウト
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-1">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-1" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：初期状態</h2>
+        <h1 class="mb-6 text-2xl font-semibold text-gray-900">本の登録</h1>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- 初期値：ステータスは「積読」、評価は「0：未評価」 -->
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-1" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-1" name="isbn" type="text" autocomplete="off" placeholder="例：9784000000000" aria-describedby="isbn-1-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-1-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-1" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-1" name="title" type="text" aria-describedby="title-1-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-1-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-1" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-1" name="author" type="text" aria-describedby="author-1-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-1-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-1" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-1" name="publisher" type="text" aria-describedby="publisher-1-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-1-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-1" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-1" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-1-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-1-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-1" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-1" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-1" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-1" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-1" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-1" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-1" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-1" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-1" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-1" name="comment" rows="5" aria-describedby="comment-1-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-1-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-2" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-2" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：書籍情報を取得している間（案）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-2" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-2" name="isbn" type="text" autocomplete="off" value="9784000000000" placeholder="例：9784000000000" disabled aria-describedby="isbn-2-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" disabled class="inline-flex h-11 shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 opacity-60 shadow-sm ring-1 ring-emerald-600 ring-inset lg:h-10"><svg class="size-4 animate-spin fill-none stroke-2" aria-hidden="true"><use href="#icon-loader-circle" /></svg>取得中</button>
+            </div>
+            <p id="isbn-2-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+            <!-- 外部APIの応答待ち（最大で約10秒）。ISBN 欄と「取得」ボタンを操作できなくし、待っていることを文字で示す -->
+            <p role="status" class="mt-3 flex items-center gap-2 text-sm text-gray-600"><svg class="size-4 shrink-0 animate-spin text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-loader-circle" /></svg>書籍情報を取得しています。10秒ほどかかる場合があります</p>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-2" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-2" name="title" type="text" aria-describedby="title-2-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-2-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-2" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-2" name="author" type="text" aria-describedby="author-2-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-2-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-2" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-2" name="publisher" type="text" aria-describedby="publisher-2-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-2-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-2" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-2" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-2-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-2-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-2" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-2" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-2" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-2" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-2" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-2" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-2" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-2" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-2" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-2" name="comment" rows="5" aria-describedby="comment-2-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-2-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-3" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-3" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例3：ISBN で取得し、書籍情報が自動入力された状態</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- 自動入力したのは書籍情報（タイトル・著者・出版社・発売日・ジャンル）のみ。自動入力後も手入力で修正できる -->
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-3" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-3" name="isbn" type="text" autocomplete="off" value="9784000000000" placeholder="例：9784000000000" aria-describedby="isbn-3-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-3-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-3" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-3" name="title" type="text" value="やさしい統計学 データの見方と考え方" aria-describedby="title-3-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-3-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-3" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-3" name="author" type="text" value="森 さくら" aria-describedby="author-3-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-3-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-3" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-3" name="publisher" type="text" value="みどり書房" aria-describedby="publisher-3-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-3-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-3" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-3" name="published_date" type="text" value="2026-10-15" placeholder="例：2026-12-05" aria-describedby="published_date-3-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-3-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-3" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-3" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="">（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学" selected>自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-3" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-3" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-3" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-3" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-3" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-3" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-3" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-3" name="comment" rows="5" aria-describedby="comment-3-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-3-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-4" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：書籍情報が見つからなかった場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- フォームは空のまま手入力できる -->
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-4" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-4" name="isbn" type="text" autocomplete="off" value="9784000000333" placeholder="例：9784000000000" aria-describedby="isbn-4-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-4-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+            <div role="status" class="flex gap-2 rounded-lg p-3 text-sm ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-600/20 mt-3"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-info" /></svg><p>書籍情報が見つかりませんでした。手入力してください</p></div>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-4" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-4" name="title" type="text" aria-describedby="title-4-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-4-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-4" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-4" name="author" type="text" aria-describedby="author-4-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-4-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-4" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-4" name="publisher" type="text" aria-describedby="publisher-4-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-4-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-4" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-4" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-4-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-4-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-4" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-4" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-4" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-4" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-4" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-4" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-4" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-4" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-4" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-4" name="comment" rows="5" aria-describedby="comment-4-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-4-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-5" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-5" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例5：書籍情報を取得できなかった場合（外部APIのエラー・タイムアウト）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- フォームは手入力できる状態のままとする -->
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-5" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-5" name="isbn" type="text" autocomplete="off" value="9784000000000" placeholder="例：9784000000000" aria-describedby="isbn-5-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-5-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+            <div role="alert" class="flex gap-2 rounded-lg p-3 text-sm ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20 mt-3"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>書籍情報を取得できませんでした。時間をおいて再度お試しいただくか、手入力してください</p></div>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-5" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-5" name="title" type="text" aria-describedby="title-5-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-5-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-5" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-5" name="author" type="text" aria-describedby="author-5-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-5-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-5" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-5" name="publisher" type="text" aria-describedby="publisher-5-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-5-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-5" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-5" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-5-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-5-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-5" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-5" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-5" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-5" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-5" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-5" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-5" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-5" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-5" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-5" name="comment" rows="5" aria-describedby="comment-5-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-5-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-6" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-6" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例6：二重登録の警告（「取得」ボタン押下時）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-6" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-6" name="isbn" type="text" autocomplete="off" value="9784000000111" placeholder="例：9784000000000" aria-describedby="isbn-6-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-6-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+            <!--
+              二重登録の警告（「取得」ボタン押下時）。画面内に表示する
+              ・この警告を表示した場合は「警告済み」とし、登録時には再表示しない
+              ・「警告済み」のあとで ISBN 欄を書き換えた場合は、「警告済み」を取り消す
+            -->
+            <div role="alert" class="flex gap-2 rounded-lg p-3 text-sm ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20 mt-3"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-triangle-alert" /></svg><p>同じISBNの本が既に登録されています。このまま登録することもできます</p></div>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-6" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-6" name="title" type="text" value="はじめての Web API 入門" aria-describedby="title-6-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-6-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-6" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-6" name="author" type="text" value="山田 太郎" aria-describedby="author-6-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-6-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-6" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-6" name="publisher" type="text" value="あおば出版" aria-describedby="publisher-6-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-6-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-6" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-6" name="published_date" type="text" value="2026-04" placeholder="例：2026-12-05" aria-describedby="published_date-6-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-6-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-6" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-6" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="">（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ" selected>コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-6" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-6" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-6" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-6" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-6" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-6" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-6" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-6" name="comment" rows="5" aria-describedby="comment-6-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-6-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-7" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-7" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例7：二重登録の警告（「登録」ボタン押下時）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <!-- 二重登録の警告（「登録」ボタン押下時）。確認ダイアログで表示する。「登録する」で確認フラグを付けて登録し、「キャンセル」でフォームに戻る。
+             「取得」ボタン押下時に警告済みの場合は表示しない（「警告済み」のあとで ISBN 欄を書き換えた場合は表示する）
+             実装時は画面全体を半透明の黒で覆い、その上に中央に表示する（モックでは開いた状態を静的に表示） -->
+        <div class="flex justify-center rounded-xl bg-gray-900/50 px-4 py-12 sm:py-20">
+          <div role="dialog" aria-modal="true" aria-labelledby="dialog-title-7" class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div class="flex gap-4">
+              <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-50"><svg class="size-5 text-amber-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-triangle-alert" /></svg></div>
+              <div class="min-w-0">
+                <h3 id="dialog-title-7" class="text-base font-semibold text-gray-900">同じISBNの本が既に登録されています</h3>
+                <div class="mt-2 space-y-3 text-sm text-gray-600"><p>このまま登録しますか？</p></div>
+              </div>
+            </div>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="button" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 cursor-pointer">キャンセル</button>
+              <button type="button" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録する</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-8" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-8" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例8：入力チェックのエラー（タイトルが未入力）</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-8" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-8" name="isbn" type="text" autocomplete="off" placeholder="例：9784000000000" aria-describedby="isbn-8-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-8-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <!-- 入力チェックのエラー：フォームの先頭にまとめて表示し、各項目の下にも理由を表示する -->
+            <div role="alert" class="flex gap-2 rounded-lg p-3 text-sm ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20 mb-6"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>入力内容に誤りがあります。赤字の項目を確認してください</p></div>
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-8" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-8" name="title" type="text" aria-invalid="true" aria-describedby="title-8-error title-8-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600 px-3" />
+                <p id="title-8-error" class="mt-1.5 flex items-center gap-1 text-xs text-red-600"><svg class="size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>タイトルは必須です</p>
+                <p id="title-8-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-8" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-8" name="author" type="text" value="佐藤 花子" aria-describedby="author-8-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-8-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-8" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-8" name="publisher" type="text" value="ことのは社" aria-describedby="publisher-8-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-8-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-8" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-8" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-8-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-8-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-8" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-8" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-8" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-8" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-8" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-8" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-8" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-8" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-8" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-8" name="comment" rows="5" aria-describedby="comment-8-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-8-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="mock-9" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-9" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例9：ISBN の形式が正しくないまま「取得」を押した場合</h2>
+        <p class="mb-6 text-2xl font-semibold text-gray-900">本の登録</p>
+        <form onsubmit="return false" class="space-y-6">
+          <!-- 外部APIは呼ばず、ISBN 欄の下にエラーを表示する（入力チェックのエラーと同じ見た目） -->
+          <!-- ISBN 入力欄と「取得」ボタン。入力した ISBN は、そのまま本の ISBN として登録する -->
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <label for="isbn-9" class="mb-1.5 block text-sm font-medium text-gray-700">ISBN</label>
+            <div class="flex gap-3">
+              <input id="isbn-9" name="isbn" type="text" autocomplete="off" value="97840000" placeholder="例：9784000000000" aria-invalid="true" aria-describedby="isbn-9-error isbn-9-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600 min-w-0 flex-1 px-3 disabled:bg-gray-50 disabled:text-gray-500" />
+              <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-medium whitespace-nowrap text-emerald-700 shadow-sm ring-1 ring-emerald-600 ring-inset transition-colors hover:bg-emerald-50 lg:h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><svg class="size-4 fill-none stroke-2" aria-hidden="true"><use href="#icon-search" /></svg>取得</button>
+            </div>
+            <p id="isbn-9-error" class="mt-1.5 flex items-center gap-1 text-xs text-red-600"><svg class="size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>ISBNの形式が正しくありません（10桁または13桁で入力してください）</p>
+            <p id="isbn-9-hint" class="mt-1.5 text-xs text-gray-500">10桁または13桁（ハイフンあり・なしのどちらでも可）。「取得」を押すと、書籍情報に自動で入力されます。ISBN がない本は空欄のまま入力できます</p>
+          </div>
+
+          <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:p-6">
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">書籍情報</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="title-9" class="mb-1.5 block text-sm font-medium text-gray-700">タイトル<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <input id="title-9" name="title" type="text" aria-describedby="title-9-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="title-9-hint" class="mt-1.5 text-xs text-gray-500">200文字以内</p>
+              </div>
+              <div>
+                <label for="author-9" class="mb-1.5 block text-sm font-medium text-gray-700">著者</label>
+                <input id="author-9" name="author" type="text" aria-describedby="author-9-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="author-9-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="publisher-9" class="mb-1.5 block text-sm font-medium text-gray-700">出版社</label>
+                <input id="publisher-9" name="publisher" type="text" aria-describedby="publisher-9-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="publisher-9-hint" class="mt-1.5 text-xs text-gray-500">100文字以内</p>
+              </div>
+              <div>
+                <label for="published_date-9" class="mb-1.5 block text-sm font-medium text-gray-700">発売日</label>
+                <input id="published_date-9" name="published_date" type="text" placeholder="例：2026-12-05" aria-describedby="published_date-9-hint" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+                <p id="published_date-9-hint" class="mt-1.5 text-xs text-gray-500">YYYY-MM-DD・YYYY-MM・YYYY のいずれか（年月のみ・年のみも可）</p>
+              </div>
+              <div>
+                <label for="genre-9" class="mb-1.5 block text-sm font-medium text-gray-700">ジャンル</label>
+                <div class="relative">
+                  <select id="genre-9" name="genre" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="" selected>（未選択）</option>
+                    <option value="文芸">文芸</option>
+                    <option value="社会一般">社会一般</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="ビジネス">ビジネス</option>
+                    <option value="スポーツ・健康">スポーツ・健康</option>
+                    <option value="趣味・実用">趣味・実用</option>
+                    <option value="ゲーム">ゲーム</option>
+                    <option value="芸能・タレント">芸能・タレント</option>
+                    <option value="芸術">芸術</option>
+                    <option value="哲学・宗教">哲学・宗教</option>
+                    <option value="歴史・地理">歴史・地理</option>
+                    <option value="社会科学">社会科学</option>
+                    <option value="教育">教育</option>
+                    <option value="自然科学">自然科学</option>
+                    <option value="医学">医学</option>
+                    <option value="工業・工学">工業・工学</option>
+                    <option value="コンピュータ">コンピュータ</option>
+                    <option value="語学・辞事典">語学・辞事典</option>
+                    <option value="学参">学参</option>
+                    <option value="児童図書">児童図書</option>
+                    <option value="ヤングアダルト">ヤングアダルト</option>
+                    <option value="コミック">コミック</option>
+                    <option value="その他">その他</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              </div>
+            </fieldset>
+
+            <div class="my-8 border-t border-gray-100"></div>
+
+            <fieldset>
+              <legend class="text-base font-semibold text-gray-900">読書の記録</legend>
+              <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label for="status-9" class="mb-1.5 block text-sm font-medium text-gray-700">ステータス<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="status-9" name="status" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="tsundoku" selected>積読</option>
+                    <option value="reading">読書中</option>
+                    <option value="finished">読了</option>
+                    <option value="sold">売却</option>
+                    <option value="disposed">処分</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div>
+                <label for="read_date-9" class="mb-1.5 block text-sm font-medium text-gray-700">読了日</label>
+                <input id="read_date-9" name="read_date" type="date" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 px-3" />
+              </div>
+              <div>
+                <label for="rating-9" class="mb-1.5 block text-sm font-medium text-gray-700">評価<span class="ml-1.5 text-xs font-medium text-red-600">必須</span></label>
+                <div class="relative">
+                  <select id="rating-9" name="rating" class="h-11 w-full rounded-lg border bg-white text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700 appearance-none pr-9 pl-3">
+                    <option value="0" selected>0：未評価</option>
+                    <option value="1">1：良くない</option>
+                    <option value="2">2：微妙</option>
+                    <option value="3">3：ふつう</option>
+                    <option value="4">4：良い</option>
+                    <option value="5">5：とても良い</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500 fill-none stroke-2" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="comment-9" class="mb-1.5 block text-sm font-medium text-gray-700">感想</label>
+                <textarea id="comment-9" name="comment" rows="5" aria-describedby="comment-9-hint" class="w-full rounded-lg border bg-white px-3 py-2 text-base text-gray-900 focus:ring-1 focus:outline-none lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                <p id="comment-9-hint" class="mt-1.5 text-xs text-gray-500">1,000文字以内</p>
+              </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- 「キャンセル」：登録せずに本の一覧へ（画面設計書には未記載。ユーザーの指示で追加）。「登録」：成功時は本の一覧へ -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a href="#" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50">キャンセル</a>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-sm transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">登録</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
