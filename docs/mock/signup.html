@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ユーザー登録（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信や入力チェックの処理は行わない。
+      ボタン・リンクは動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.2 ユーザー登録」、要件定義書「4.1 認証」にもとづく。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-circle-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+    </svg>
+
+    <!-- 未ログイン時の画面のため、共通ヘッダーは表示しない -->
+    <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-1">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-1" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：初期状態</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <h1 class="text-2xl font-semibold text-gray-900">ユーザー登録</h1>
+            <!-- 入力ルールは、ユーザー名・パスワードの欄の下に常に表示する（エラーがあっても表示する）（案） -->
+            <!-- エラー文のルール（案）：エラー文は違反した点だけを短く書き、入力ルールは欄の下の説明文に任せる。
+                 1つの欄に複数の違反がある場合は、次の順で最初の1つだけを表示する：未入力 → 文字数 → 使えない文字 → 種類の不足（パスワードのみ）
+                 例：「Pa1」（3文字、記号なし）の場合は「8文字以上で入力してください」だけを表示する -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-1" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-1" name="username" type="text" autocomplete="username" aria-describedby="username-1-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="username-1-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-1" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-1" name="password" type="password" autocomplete="new-password" aria-describedby="password-1-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="password-1-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-1" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-1" name="password_confirm" type="password" autocomplete="new-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-2" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-2" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：ユーザー名が既に使われている場合</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）。大文字・小文字は区別しないため、「Book_Lover」なども同じユーザー名として扱う -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-2" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-2" name="username" type="text" autocomplete="username" value="book_lover" aria-invalid="true" aria-describedby="username-2-error username-2-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="username-2-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>このユーザー名は既に使われています</p>
+                <p id="username-2-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-2" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-2" name="password" type="password" autocomplete="new-password" value="Passw0rd!" aria-describedby="password-2-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="password-2-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-2" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-2" name="password_confirm" type="password" autocomplete="new-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-3" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-3" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例3：入力ルール違反（パスワードに記号が含まれていない）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。複数の種類が不足している場合は「英大文字・記号が含まれていません」のように、不足している種類を「・」でつないで表示する（案） -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-3" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-3" name="username" type="text" autocomplete="username" value="yomu_hito" aria-describedby="username-3-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="username-3-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-3" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-3" name="password" type="password" autocomplete="new-password" value="Passw0rd" aria-invalid="true" aria-describedby="password-3-error password-3-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password-3-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>記号が含まれていません</p>
+                <p id="password-3-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-3" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-3" name="password_confirm" type="password" autocomplete="new-password" value="Passw0rd" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-4" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：入力ルール違反（ユーザー名の文字数が4〜20文字以外）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。21文字以上の場合は「20文字以内で入力してください」と表示する -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-4" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-4" name="username" type="text" autocomplete="username" value="abc" aria-invalid="true" aria-describedby="username-4-error username-4-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="username-4-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>4文字以上で入力してください</p>
+                <p id="username-4-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-4" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-4" name="password" type="password" autocomplete="new-password" value="Passw0rd!" aria-describedby="password-4-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="password-4-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-4" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-4" name="password_confirm" type="password" autocomplete="new-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-5" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-5" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例5：入力ルール違反（ユーザー名に使えない文字が含まれている）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。例は「-」（ハイフン）を含む場合 -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-5" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-5" name="username" type="text" autocomplete="username" value="book-lover" aria-invalid="true" aria-describedby="username-5-error username-5-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="username-5-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>使えない文字が含まれています</p>
+                <p id="username-5-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-5" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-5" name="password" type="password" autocomplete="new-password" value="Passw0rd!" aria-describedby="password-5-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="password-5-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-5" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-5" name="password_confirm" type="password" autocomplete="new-password" value="Passw0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-6" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-6" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例6：入力ルール違反（パスワードの文字数が8〜64文字以外）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。65文字以上の場合は「64文字以内で入力してください」と表示する -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-6" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-6" name="username" type="text" autocomplete="username" value="yomu_hito" aria-describedby="username-6-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="username-6-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-6" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-6" name="password" type="password" autocomplete="new-password" value="Pa1!" aria-invalid="true" aria-describedby="password-6-error password-6-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password-6-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>8文字以上で入力してください</p>
+                <p id="password-6-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-6" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-6" name="password_confirm" type="password" autocomplete="new-password" value="Pa1!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-7" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-7" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例7：入力ルール違反（パスワードに使えない文字が含まれている）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。例はスペースを含む場合（全角文字を含む場合も同じ表示） -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-7" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-7" name="username" type="text" autocomplete="username" value="yomu_hito" aria-describedby="username-7-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="username-7-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-7" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-7" name="password" type="password" autocomplete="new-password" value="Pass w0rd!" aria-invalid="true" aria-describedby="password-7-error password-7-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password-7-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>使えない文字が含まれています</p>
+                <p id="password-7-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-7" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-7" name="password_confirm" type="password" autocomplete="new-password" value="Pass w0rd!" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-8" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-8" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例8：パスワードと確認欄が一致しない場合</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）（文言は案）。一致チェックはフロントエンドで行い、API は呼ばない -->
+            <!-- エラーの後も、パスワード・パスワード（確認）の入力内容は残す（画面での入力チェックのエラーでも、サーバーから返るエラーでも同じ） -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-8" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-8" name="username" type="text" autocomplete="username" value="yomu_hito" aria-describedby="username-8-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="username-8-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-8" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-8" name="password" type="password" autocomplete="new-password" value="Passw0rd!" aria-describedby="password-8-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+                <p id="password-8-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-8" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-8" name="password_confirm" type="password" autocomplete="new-password" value="Passw0rd?" aria-invalid="true" aria-describedby="password_confirm-8-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password_confirm-8-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>パスワードが一致しません</p>
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-9" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-9" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例9：未入力のまま「登録」を押した場合（案）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ユーザー登録</p>
+            <!-- エラーは該当する入力欄を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）。API は呼ばない -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-9" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-9" name="username" type="text" autocomplete="username" aria-invalid="true" aria-describedby="username-9-error username-9-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="username-9-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>ユーザー名は必須です</p>
+                <p id="username-9-hint" class="mt-1.5 text-xs text-gray-500">4〜20文字。使える文字は半角英数字と「_」（大文字・小文字は区別しません）</p>
+              </div>
+              <div>
+                <label for="password-9" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-9" name="password" type="password" autocomplete="new-password" aria-invalid="true" aria-describedby="password-9-error password-9-hint" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password-9-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>パスワードは必須です</p>
+                <p id="password-9-hint" class="mt-1.5 text-xs text-gray-500">8〜64文字。使える文字は半角英数字と、スペースを除く半角記号（例：! # $ % &amp; @）。英大文字・英小文字・数字・記号をそれぞれ1文字以上含めてください</p>
+              </div>
+              <div>
+                <label for="password_confirm-9" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード（確認）</label>
+                <input id="password_confirm-9" name="password_confirm" type="password" autocomplete="new-password" aria-invalid="true" aria-describedby="password_confirm-9-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password_confirm-9-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>パスワード（確認）は必須です</p>
+              </div>
+              <!-- 「登録」：成功時はログイン状態で本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">登録</button>
+            </form>
+          </div>
+          <!-- ログインへ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログインはこちら</a></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

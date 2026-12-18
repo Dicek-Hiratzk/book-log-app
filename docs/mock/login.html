@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ログイン（モック）｜読書記録アプリ</title>
+    <!--
+      見た目の確認用のモック。API との通信や入力チェックの処理は行わない。
+      ボタン・リンクは動作しない（リンク先はすべて「#」）。
+      画面設計書「3. 共通仕様」「4.1 ログイン」、要件定義書「4.1 認証」にもとづく。
+    -->
+    <!-- Tailwind CSS v4 の公式 CDN（開発・確認用）。表示にはインターネット接続が必要 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 font-sans text-gray-700 antialiased">
+    <!-- アイコンの定義。Lucide（https://lucide.dev、ISC License）の線画アイコン -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="icon-book-open" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+      <symbol id="icon-circle-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+    </svg>
+
+    <!-- 未ログイン時の画面のため、共通ヘッダーは表示しない -->
+    <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+      <section aria-labelledby="mock-1">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-1" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例1：初期状態</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <h1 class="text-2xl font-semibold text-gray-900">ログイン</h1>
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-1" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-1" name="username" type="text" autocomplete="username" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="password-1" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-1" name="password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「ログイン」：成功時は本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログイン</button>
+            </form>
+          </div>
+          <!-- ユーザー登録へ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">アカウントをお持ちでない方はこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-2" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-2" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例2：ログインに失敗した場合</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ログイン</p>
+            <!-- ログイン失敗：カードの上部に表示する。どちらが違うかは表示しないため、入力欄は赤枠にしない。ユーザー名は入力したまま残し、パスワードは空にする（案） -->
+            <div role="alert" class="mt-6 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-600/20 ring-inset"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>ユーザー名またはパスワードが違います</p></div>
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-2" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-2" name="username" type="text" autocomplete="username" value="book_lover" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="password-2" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-2" name="password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「ログイン」：成功時は本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログイン</button>
+            </form>
+          </div>
+          <!-- ユーザー登録へ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">アカウントをお持ちでない方はこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-3" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-3" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例3：ロック中の場合</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ログイン</p>
+            <!-- ロック中：同じユーザー名で5回連続して失敗した場合、15分間ロックされる。表示位置・入力欄の扱いはログイン失敗と同じ（案） -->
+            <div role="alert" class="mt-6 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-600/20 ring-inset"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg><p>ログイン試行回数が上限に達しました。しばらくしてから再度お試しください</p></div>
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-3" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-3" name="username" type="text" autocomplete="username" value="book_lover" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label for="password-3" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-3" name="password" type="password" autocomplete="current-password" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-gray-300 focus:border-emerald-700 focus:ring-emerald-700" />
+              </div>
+              <!-- 「ログイン」：成功時は本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログイン</button>
+            </form>
+          </div>
+          <!-- ユーザー登録へ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">アカウントをお持ちでない方はこちら</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="mock-4" class="mt-16 border-t border-dashed border-gray-300 pt-8">
+        <!-- モック専用の見出し（実装時は不要） -->
+        <h2 id="mock-4" class="mb-6 border-l-4 border-gray-300 pl-3 text-sm text-gray-500">表示例4：未入力のまま「ログイン」を押した場合（案）</h2>
+        <!-- 実装時は、画面の上下左右の中央にこのまとまりを置く（例：外側を flex min-h-screen flex-col items-center justify-center） -->
+        <div class="mx-auto w-full max-w-sm">
+          <p class="mb-6 flex items-center justify-center gap-2 text-lg font-semibold text-gray-900"><svg class="size-6 text-emerald-600 fill-none stroke-2" aria-hidden="true"><use href="#icon-book-open" /></svg>読書記録アプリ</p>
+          <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:p-8">
+            <p class="text-2xl font-semibold text-gray-900">ログイン</p>
+            <!-- 未入力の項目を赤枠にし、欄の下に理由を表示する（入力チェックのエラーと同じ見た目）。API は呼ばない -->
+            <form onsubmit="return false" novalidate class="mt-6 space-y-5">
+              <div>
+                <label for="username-4" class="mb-1.5 block text-sm font-medium text-gray-700">ユーザー名</label>
+                <input id="username-4" name="username" type="text" autocomplete="username" aria-invalid="true" aria-describedby="username-4-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="username-4-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>ユーザー名は必須です</p>
+              </div>
+              <div>
+                <label for="password-4" class="mb-1.5 block text-sm font-medium text-gray-700">パスワード</label>
+                <input id="password-4" name="password" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="password-4-error" class="h-11 w-full rounded-lg border bg-white px-3 text-base text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none lg:h-10 lg:text-sm border-red-500 focus:border-red-600 focus:ring-red-600" />
+                <p id="password-4-error" class="mt-1.5 flex gap-1 text-xs text-red-600"><svg class="mt-px size-3.5 shrink-0 fill-none stroke-2" aria-hidden="true"><use href="#icon-circle-alert" /></svg>パスワードは必須です</p>
+              </div>
+              <!-- 「ログイン」：成功時は本の一覧へ -->
+              <button type="submit" class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-colors hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">ログイン</button>
+            </form>
+          </div>
+          <!-- ユーザー登録へ -->
+          <p class="mt-6 text-center text-sm"><a href="#" class="rounded-sm font-medium text-emerald-600 underline-offset-4 transition-colors hover:text-emerald-500 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">アカウントをお持ちでない方はこちら</a></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
