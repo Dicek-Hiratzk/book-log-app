@@ -44,6 +44,9 @@ flowchart TD
 
 - Vercel の1つのプロジェクトに、Vercel Services でフロントエンドとバックエンドを配置する（同一ドメイン）。
 - リポジトリ直下の `vercel.json` で、`/api/` で始まるリクエストを FastAPI、それ以外を Next.js に振り分ける。
+- `/api` は付いたまま FastAPI に届く。そのため、FastAPI のルートは `/api/v1/...` のまま定義する。
+  - 出典：Vercel の公式ドキュメント（https://vercel.com/docs/services の「Route requests to a frontend and backend」の節）。原文「The rewrite preserves the prefix, so define the route at `/api/users` in your backend.」
+  - Vercel Services は Beta のため、最初のデプロイで実際の動きも確認する。
 - FastAPI は Vercel の Python ランタイム上で Vercel Functions（サーバーレス）として動作する。本番では Docker は使わない。
 - DB への接続は、用途によって使い分ける。
   - アプリ：コネクションプーリング（DB への接続を使い回す仕組み）経由で接続する。
@@ -86,6 +89,7 @@ flowchart TD
 | db | PostgreSQL | `postgres:18` | 5432 | なし |
 
 - nginx は、`/api/` で始まるリクエストを FastAPI、それ以外を Next.js に振り分ける。Next.js のホットリロード（コードの変更を画面に自動で反映する機能）用の通信（WebSocket）も中継する。
+- nginx も、`/api` を付けたまま FastAPI に転送する（本番と同じ動きにする）。
 - ブラウザは nginx のみにアクセスする（`http://localhost:8080`（案））。フロントエンドと API が同一ドメインになり、Cookie の扱いを本番と揃えられる。
 - nginx のバージョン（案）：安定版の系列である 1.30 を使う。
 
@@ -111,6 +115,7 @@ flowchart TD
 | 言語 | TypeScript |
 | パッケージ管理 | npm |
 | スタイル | Tailwind CSS（shadcn/ui は必要になった場合に追加） |
+| アイコン | `lucide-react`（Lucide 公式の React 用ライブラリ） |
 
 ### 4.3 バックエンド
 
@@ -198,6 +203,8 @@ flowchart TD
 
 ## 7. リポジトリの構成
 
+- フォルダと主なファイルを示す。自動で作られるファイルや、Python の `__init__.py` は省略する。
+
 ### 7.1 リポジトリ直下
 
 ```text
@@ -205,58 +212,189 @@ book-log-app/
 ├── frontend/            # フロントエンド（Next.js）
 ├── backend/             # バックエンド（FastAPI）
 ├── docs/                # 設計資料
-├── nginx/               # nginx の設定ファイル（ローカル開発用）
+├── nginx/
+│   └── default.conf     # nginx の設定ファイル（ローカル開発用の振り分け）
 ├── docker-compose.yml   # ローカル開発環境の定義
 ├── vercel.json          # 本番環境の振り分け設定
 ├── .env.example         # 環境変数のひな形
-├── .gitignore
-├── README.md
-└── CLAUDE.md
+├── .gitignore           # Git の管理対象外にするファイルの指定
+├── README.md            # リポジトリの説明
+└── CLAUDE.md            # Claude Code で作業する際のルール
 ```
 
 - `.env` は各自の PC で作成し、Git に含めない。
 
-### 7.2 frontend/ の中（案）
+### 7.2 frontend/ の中
 
 ```text
 frontend/
 ├── src/
-│   ├── app/             # 画面（App Router）
-│   ├── components/      # 画面の部品
-│   ├── lib/             # API 呼び出し（401 時の自動再発行を含む）などの共通処理
-│   └── types/           # 型定義
-├── tests/               # テスト（Vitest）
-├── public/              # 画像などの静的ファイル
-├── Dockerfile           # ローカル開発用
-├── package.json
-└── package-lock.json
+│   ├── app/                          # 画面（App Router）
+│   │   ├── layout.tsx                # 全画面共通の枠
+│   │   ├── globals.css               # 全画面共通のスタイル（Tailwind CSS の読み込み）
+│   │   ├── page.tsx                  # トップ（/）。ログイン状態に応じて移動する
+│   │   ├── (auth)/                   # 未ログイン時に表示する画面
+│   │   │   ├── layout.tsx            # ログイン済みの場合の移動
+│   │   │   ├── login/page.tsx        # ログイン（/login）
+│   │   │   └── signup/page.tsx       # ユーザー登録（/signup）
+│   │   └── (main)/                   # ログイン後の画面
+│   │       ├── layout.tsx            # 共通のヘッダー、未ログインの場合の移動
+│   │       ├── books/
+│   │       │   ├── page.tsx          # 本の一覧（/books）
+│   │       │   ├── new/page.tsx      # 本の登録（/books/new）
+│   │       │   └── [id]/
+│   │       │       ├── page.tsx      # 本の詳細（/books/{id}）
+│   │       │       └── edit/page.tsx # 本の編集（/books/{id}/edit）
+│   │       ├── settings/page.tsx     # アカウント設定（/settings）
+│   │       └── admin/
+│   │           ├── layout.tsx        # 管理者でない場合に本の一覧へ移動する（画面設計書「3. 共通仕様」）
+│   │           └── users/page.tsx    # 管理者：ユーザー一覧（/admin/users）
+│   ├── components/                   # 画面の部品
+│   │   ├── ui/                       # 複数の画面で使う部品
+│   │   │   ├── ConfirmDialog.tsx     # 確認ダイアログ
+│   │   │   ├── FormField.tsx         # 入力欄（説明文・エラー文の表示を含む）
+│   │   │   ├── Pagination.tsx        # ページ番号
+│   │   │   └── Toast.tsx             # 完了メッセージ（トースト）
+│   │   ├── layout/
+│   │   │   └── Header.tsx            # ログイン後の画面のヘッダー
+│   │   ├── providers/                # 画面をまたいで使う状態の管理
+│   │   │   ├── AuthProvider.tsx      # ログイン中のユーザー情報
+│   │   │   └── ToastProvider.tsx     # 完了メッセージの表示（移動先の画面にも表示するため）
+│   │   ├── auth/                     # ログイン・ユーザー登録のフォーム
+│   │   ├── books/                    # 本の一覧・詳細・フォームの部品（フォームは登録と編集で共用）
+│   │   ├── settings/                 # ユーザー名変更・パスワード変更のフォーム
+│   │   └── admin/                    # ユーザー一覧の部品
+│   ├── lib/                          # 共通処理
+│   │   ├── api/                      # API の呼び出し
+│   │   │   ├── client.ts             # 全 API 共通の処理（401 時の自動再発行を含む）
+│   │   │   ├── auth.ts               # 認証
+│   │   │   ├── users.ts              # アカウント
+│   │   │   ├── books.ts              # 本
+│   │   │   ├── isbn.ts               # ISBN
+│   │   │   ├── genres.ts             # ジャンル
+│   │   │   └── admin.ts              # 管理者
+│   │   ├── validation.ts             # 入力チェックとエラー文
+│   │   ├── constants.ts              # ステータス・評価の表示名
+│   │   └── format.ts                 # 日付などの表示形式の変換
+│   └── types/                        # 型定義
+│       ├── api.ts                    # 共通の形式（エラー、ページ分け）
+│       ├── user.ts                   # ユーザー
+│       └── book.ts                   # 本
+├── tests/                            # テスト（Vitest）
+│   ├── setup.ts                      # テスト共通の準備
+│   ├── components/                   # 画面の部品のテスト
+│   └── lib/                          # 共通処理のテスト
+├── public/                           # 画像などの静的ファイル
+├── Dockerfile                        # ローカル開発用
+├── .dockerignore                     # Docker イメージに含めないファイルの指定
+├── package.json                      # 使うライブラリとコマンドの定義
+├── package-lock.json                 # ライブラリのバージョンの固定
+├── next.config.ts                    # Next.js の設定
+├── tsconfig.json                     # TypeScript の設定
+├── eslint.config.mjs                 # ESLint の設定
+├── .prettierrc                       # Prettier の設定
+└── vitest.config.mts                 # Vitest の設定
 ```
 
 - `src/app/` の中のフォルダ名は画面の URL になる。画面の URL は、画面設計書「2. 画面一覧」を参照。
+- `(auth)`・`(main)` のように `( )` で囲んだフォルダは、画面をまとめるためのもので、URL には含まれない。`[id]` は URL の中の本の ID を表す。
+- `src/lib/api/` のファイルは、API設計書「5. エンドポイント一覧」の分類に対応させる。
+- `page.tsx` には画面の組み立てだけを書き、画面の部品は `src/components/` に置く。
 
-### 7.3 backend/ の中（案）
+### 7.3 backend/ の中
 
 ```text
 backend/
 ├── app/
-│   ├── main.py          # FastAPI の起動ファイル
-│   ├── api/             # API の関数（エンドポイント）
-│   ├── schemas/         # リクエスト・レスポンスの形式と入力チェック
-│   ├── models/          # テーブル定義（SQLAlchemy）
-│   ├── repositories/    # DB 操作の専用の層
-│   ├── services/        # 外部API連携などの処理
-│   └── core/            # 設定・認証・DB 接続・ジャンルの定義などの共通処理
-├── migrations/          # マイグレーション（Alembic）
-├── scripts/             # パスワード再設定用のスクリプト
-├── tests/               # テスト（pytest）
-├── Dockerfile           # ローカル開発用
-├── alembic.ini
-├── pyproject.toml
-└── uv.lock
+│   ├── main.py                # FastAPI の起動ファイル
+│   ├── api/                   # API の関数（エンドポイント）
+│   │   ├── router.py          # 各ファイルの API をまとめて登録する
+│   │   ├── deps.py            # API 共通の前処理（DB 接続、ログイン・管理者の確認）
+│   │   ├── auth.py            # 認証（/auth）
+│   │   ├── users.py           # アカウント（/users/me）
+│   │   ├── books.py           # 本（/books）
+│   │   ├── isbn.py            # ISBN（/isbn）
+│   │   ├── genres.py          # ジャンル（/genres）
+│   │   └── admin.py           # 管理者（/admin/users）
+│   ├── schemas/               # リクエスト・レスポンスの形式と入力チェック
+│   │   ├── common.py          # 共通の形式（エラー、ページ分け）
+│   │   ├── auth.py            # 認証
+│   │   ├── users.py           # アカウント
+│   │   ├── books.py           # 本
+│   │   ├── isbn.py            # ISBN
+│   │   ├── genres.py          # ジャンル
+│   │   └── admin.py           # 管理者
+│   ├── models/                # テーブル定義（SQLAlchemy）
+│   │   ├── base.py            # 全テーブル共通の土台
+│   │   ├── user.py            # users テーブル
+│   │   ├── book.py            # books テーブル
+│   │   └── refresh_token.py   # refresh_tokens テーブル
+│   ├── repositories/          # DB 操作の専用の層
+│   │   ├── user.py            # users テーブルの操作
+│   │   ├── book.py            # books テーブルの操作（検索・並び替えを含む）
+│   │   └── refresh_token.py   # refresh_tokens テーブルの操作
+│   ├── services/              # 複数の操作を組み合わせる処理、外部API連携
+│   │   ├── auth.py            # 登録・ログイン（試行回数の制限）・トークンの発行と再発行
+│   │   ├── users.py           # ユーザー名・パスワードの変更
+│   │   ├── books.py           # 本の登録・更新（二重登録チェック）
+│   │   ├── isbn.py            # 書籍情報の取得（openBD → Google Books API の順に検索）
+│   │   ├── openbd.py          # openBD の呼び出し
+│   │   └── google_books.py    # Google Books API の呼び出し
+│   └── core/                  # 共通処理
+│       ├── config.py          # 環境変数の読み込みと、設計で決めた固定値
+│       ├── database.py        # DB 接続
+│       ├── security.py        # パスワードのハッシュ化、トークンの作成・検証
+│       ├── cookies.py         # トークンの Cookie の設定・削除
+│       ├── errors.py          # エラーコードの定義と、共通のエラー形式への変換
+│       ├── choices.py         # ジャンル・ステータスの選択肢の定義
+│       └── validators.py      # 複数の API で使う入力ルール（ユーザー名、パスワード、ISBN）
+├── migrations/                # マイグレーション（Alembic）
+│   ├── env.py                 # マイグレーション実行時の設定
+│   ├── script.py.mako         # マイグレーションファイルのひな形
+│   └── versions/              # マイグレーションファイル
+├── scripts/
+│   └── reset_password.py      # パスワード再設定用のスクリプト
+├── tests/                     # テスト（pytest）
+│   ├── conftest.py            # テスト共通の準備
+│   ├── api/                   # API のテスト
+│   ├── services/              # services/ のテスト
+│   └── core/                  # core/ のテスト
+├── Dockerfile                 # ローカル開発用
+├── .dockerignore              # Docker イメージに含めないファイルの指定
+├── alembic.ini                # Alembic の設定
+├── pyproject.toml             # 使うライブラリの定義、Ruff・pytest の設定
+└── uv.lock                    # ライブラリのバージョンの固定
 ```
 
+- `app/api/` と `app/schemas/` のファイルは、API設計書「5. エンドポイント一覧」の分類に対応させる。
+- `app/models/` と `app/repositories/` のファイルは、DB設計書「2. テーブル一覧」のテーブルに対応させる。
+- 処理の呼び出しは `api/` → `services/` → `repositories/` の順とする。1つの DB 操作だけで済む場合は、`api/` から `repositories/` を直接呼んでよい。
+
+### 7.4 docs/ の中
+
+```text
+docs/
+├── README.md            # 設計資料の一覧
+├── requirements.md      # 要件定義書
+├── screen-design.md     # 画面設計書
+├── api-design.md        # API設計書
+├── db-design.md         # DB設計書
+├── architecture.md      # 構成図（本書）
+├── mock/                # 画面のモック（HTML）
+│   ├── login.html       # ログイン
+│   ├── signup.html      # ユーザー登録
+│   ├── books.html       # 本の一覧
+│   ├── book-new.html    # 本の登録
+│   ├── book-detail.html # 本の詳細
+│   ├── book-edit.html   # 本の編集
+│   ├── settings.html    # アカウント設定
+│   └── admin-users.html # 管理者：ユーザー一覧
+└── ticket/              # 実装作業のチケット（Git の管理対象外）
+```
+
+- `ticket/` は、実装作業のチケットを置くフォルダとする。Git の管理対象外とし、`.gitignore` で除外する。
+
 ## 8. 未決事項（実装時に確認）
-- Vercel Services の振り分け時に、FastAPI 側へ届く URL パスに `/api` が含まれるか（ローカルの nginx の設定も、本番の挙動に合わせる）
 - 本番環境のマイグレーションの実行方法（どこから・いつ実行するか）
 - 使用するライブラリの Python 3.14 対応状況
 - psycopg 3 で、Neon のプーリング経由の接続でもプリペアドステートメントを使うための条件（PgBouncer・libpq のバージョンなど）を満たしているか
@@ -268,3 +406,5 @@ backend/
 | 初版 | 2026-12-15 | 新規作成 |
 | 第2版 | 2026-12-15 | 画面のURLの参照先を画面設計書に変更、psycopg 3 の確認事項を未決事項に追加 |
 | 第3版 | 2026-12-15 | psycopg 3 の記述に未決事項への参照を追加 |
+| 第4版 | 2026-12-21 | リポジトリの構成を正式な構成に更新（主なファイルと各ファイルの説明、docs/ の中の構成を追加） |
+| 第5版 | 2026-12-21 | Vercel Services の `/api` パスの扱いを決定事項として追記し未決事項から削除、アイコンのライブラリと管理者画面の `layout.tsx` を追加 |
